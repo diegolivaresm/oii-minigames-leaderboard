@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krillion & Fermi Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#071820);--ink:light-dark(#0f2129,#e4eef1);--mute:light-dark(#5b6d74,#93a8b0);
+  --line:light-dark(#dde6e9,#1c3540);--card:light-dark(#f3f7f8,#0c2430);
+  --sea:light-dark(#0a4a63,#062f40);--sea2:light-dark(#0d5c7a,#0a3b50);
+  --krill:#ff6b5a;--fermi:#8fd3ea;--ok:#2aa876}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Rubik,Inter,sans-serif;line-height:1.1;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sea{background:linear-gradient(180deg,var(--sea2),var(--sea));color:#f2f8fa}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+h1{font-size:clamp(30px,4.2vw,46px);text-wrap:balance}
+.sub{color:#bcd6df;margin:6px 0 0;max-width:60ch}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.ctl select{width:auto;background:#0e3e52;color:#f2f8fa;border:1px solid #2b6a83}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.board{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:18px}
+.board h2{font-size:22px;display:flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.board .note{color:#a9c7d1;font-size:13px;margin:4px 0 12px}
+.row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.09)}
+.row:first-of-type{border-top:0}
+.rk{font:600 15px Rubik,sans-serif;color:#a9c7d1;text-align:right}
+.first .rk{color:#ffd166}
+.nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm small{font-weight:400;color:#a9c7d1;margin-left:6px}
+.val{font:600 20px Rubik,sans-serif;text-align:right;white-space:nowrap}
+.val small{font:500 12px Inter,sans-serif;color:#a9c7d1;margin-left:4px}
+.bar{grid-column:2/4;height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.empty{color:#a9c7d1;padding:22px 0;text-align:center}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.col>*+*{margin-top:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h2{font-size:22px;margin-bottom:6px}
+.card p.m{color:var(--mute);margin:0 0 14px;font-size:15px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+input,textarea,select,button{font:16px Inter,sans-serif;border-radius:10px;min-height:44px}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:3px solid var(--krill);outline-offset:2px}
+button{border:0;padding:10px 18px;font-weight:600;cursor:pointer;background:var(--sea);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.sm{min-height:36px;padding:4px 12px}
+button:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.three label{margin-top:0}
+.parsed{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;border:1px solid var(--line)}
+.chip.k{background:color-mix(in srgb,var(--krill) 18%,transparent)}
+.chip.f{background:color-mix(in srgb,var(--fermi) 30%,transparent)}
+.chip.w{color:var(--mute);font-weight:500}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.msg{font-size:14px;color:var(--mute)}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--krill)}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.daynav{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.daynav input{flex:1}
+.daynav button{flex:none;width:44px;padding:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.me td{font-weight:600}
+.status{font-size:13px;color:#a9c7d1;margin-top:14px}
+.setup{max-width:720px;margin:40px auto;padding:20px}
+.hide{display:none!important}
+@media(max-width:860px){.boards,.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.three{grid-template-columns:1fr 1fr}.three .d{grid-column:1/3}table{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .6s ease}}
+</style>
+</head>
+<body>
+<section class="band sea">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 id="title">Krillion & Fermi club</h1>
+        <p class="sub">Everyone's daily scores, averaged per game. Paste your results below to post today's dive.</p>
+      </div>
+      <div class="ctl">
+        <select id="period" aria-label="Period"><option value="all">All time</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select>
+        <select id="minG" aria-label="Minimum games"><option value="1">Any number of games</option><option value="3">At least 3 games</option><option value="7">At least 7 games</option></select>
+      </div>
+    </div>
+    <div class="boards">
+      <div class="board">
+        <h2><span class="dot" style="background:var(--krill)"></span>Krillion</h2>
+        <p class="note">Average points out of 700 · bar shows dive depth (1 pt = 10 m)</p>
+        <div id="bk"><div class="empty">Loading scores…</div></div>
+      </div>
+      <div class="board">
+        <h2><span class="dot" style="background:var(--fermi)"></span>Fermi</h2>
+        <p class="note">Average daily score · bar relative to the top average</p>
+        <div id="bf"><div class="empty">Loading scores…</div></div>
+      </div>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid">
+    <div class="col">
+      <!-- signed out -->
+      <div class="card" id="authCard">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="join">Join</button>
+          <button role="tab" aria-selected="false" data-tab="login">Log in</button>
+        </div>
+        <p class="m" id="authHint">Pick a username and password. No email needed. You'll only ever be able to change your own scores.</p>
+        <label for="aUser">Username</label>
+        <input id="aUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="letters, numbers, . _ -">
+        <label for="aPass">Password</label>
+        <input id="aPass" type="password" autocomplete="new-password" placeholder="at least 6 characters">
+        <div id="nameWrap"><label for="aName">Name on the leaderboard</label><input id="aName" maxlength="40"></div>
+        <div class="act"><button id="aBtn">Join</button><span class="msg" id="aMsg"></span></div>
+      </div>
+
+      <!-- signed in but no player row yet -->
+      <div class="card hide" id="finishCard">
+        <h2>One more step</h2>
+        <p class="m">Choose the name that shows on the leaderboard.</p>
+        <label for="fName">Name</label><input id="fName" maxlength="40">
+        <div class="act"><button id="fBtn">Finish joining</button><button class="ghost" data-logout>Log out</button><span class="msg" id="fMsg"></span></div>
+      </div>
+
+      <!-- signed in -->
+      <div class="card hide" id="postCard">
+        <div class="who"><h2>Post a day</h2><span class="msg">Signed in as <b id="meName"></b> · <button class="ghost sm" data-logout>Log out</button></span></div>
+        <p class="m">Paste the share text from Krillion and/or Fermi. Scores are read automatically; check them, fix anything, then save.</p>
+        <label for="paste">Share text</label>
+        <textarea id="paste" placeholder="Paste one or both results here"></textarea>
+        <div class="parsed" id="parsed"></div>
+        <div class="three" style="margin-top:14px">
+          <div class="d"><label for="pDate">Date</label><input id="pDate" type="date"></div>
+          <div><label for="pK">Krillion</label><input id="pK" type="number" inputmode="numeric" min="0" max="700" step="1" placeholder="0–700"></div>
+          <div><label for="pF">Fermi</label><input id="pF" type="number" inputmode="decimal" step="any" placeholder="score"></div>
+        </div>
+        <div class="act"><button id="save">Save scores</button><button class="ghost" id="clear">Clear</button><span class="msg" id="pMsg"></span></div>
+        <details style="margin-top:14px"><summary style="cursor:pointer;font-size:14px;color:var(--mute)">Change my display name</summary>
+          <div class="act"><input id="rName" maxlength="40" style="flex:1 1 200px"><button class="ghost" id="rBtn">Rename</button></div>
+        </details>
+      </div>
+
+      <div class="card hide" id="logCard">
+        <h2>Your log</h2>
+        <p class="m">Edit loads a day back into the form. Clear both scores and save to delete a day.</p>
+        <table><thead><tr><th>Date</th><th class="n">Krillion</th><th class="n">Fermi</th><th></th></tr></thead><tbody id="log"></tbody></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Daily scores</h2>
+      <p class="m">Everyone's results for one day.</p>
+      <div class="daynav">
+        <button class="ghost" id="dPrev" aria-label="Previous day">‹</button>
+        <input type="date" id="dDay" aria-label="Day">
+        <button class="ghost" id="dNext" aria-label="Next day">›</button>
+      </div>
+      <table><thead><tr><th>Player</th><th class="n">Krillion</th><th class="n">Fermi</th></tr></thead><tbody id="daily"></tbody></table>
+      <p class="msg" id="waiting" style="margin-top:12px"></p>
+    </div>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+{
+const C=window.CLUB_CONFIG||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const localDay=(d=new Date())=>d.toLocaleDateString('en-CA');
+const shiftDay=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return localDay(new Date(y,m-1,d+n))};
+const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})};
+const fmt=(v,dp)=>v==null?'–':(Math.round(v*10**dp)/10**dp).toLocaleString();
+const say=(el,t,kind='')=>{el.className='msg'+(kind?' '+kind:'');el.textContent=t};
+const K_EPOCH=Date.UTC(2026,6,16); // Krillion #1 = 16 July 2026
+
+if(C.CLUB_NAME){$('title').textContent=C.CLUB_NAME;document.title=C.CLUB_NAME}
+
+let sb=null,me=null,players=[],scores=[],tab='join';
+
+/* ---------- parsing pasted share text ---------- */
+const num=s=>parseFloat(String(s).replace(/,/g,''));
+function parseKrillion(t){
+  let m,score=null,date=null;
+  if(m=t.match(/(\d{1,3})\s*\/\s*700\b/))score=+m[1];
+  else if(m=t.match(/(\d{1,3})\s*(?:pts?|points?|puntos)\b/i))score=+m[1];
+  else if(m=t.match(/(\d{1,2}[,.]?\d{3}|\d{1,4})\s*(?:m|meters?|metres?|metros)\b/i))score=Math.round(num(m[1])/10);
+  if(m=t.match(/#\s?(\d{1,5})/))date=new Date(K_EPOCH+(+m[1]-1)*864e5).toISOString().slice(0,10);
+  if(score!=null&&(score<0||score>700))score=null;
+  return {score,date};
+}
+function parseFermi(t){
+  let m,score=null;
+  if(m=t.match(/score\s*[:=]?\s*(-?\d[\d,]*(?:\.\d+)?)/i))score=num(m[1]);
+  else if(m=t.match(/(\d[\d,]*(?:\.\d+)?)\s*\/\s*\d+/))score=num(m[1]);
+  else if(m=t.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:pts?|points?|puntos)\b/i))score=num(m[1]);
+  return {score};
+}
+function parsePaste(){
+  const t=$('paste').value.trim(),out=$('parsed');
+  if(!t){out.innerHTML='';return}
+  const blocks=t.split(/\n\s*\n|(?=krillion)|(?=fermi)/i).filter(b=>b.trim());
+  let k=null,f=null;const chips=[];
+  for(const b of blocks){
+    if(/krillion/i.test(b)&&!k)k=parseKrillion(b);
+    else if(/fermi/i.test(b)&&!f)f=parseFermi(b);
+  }
+  if(!k&&!f){if(/\/\s*700|\d\s*m\b/i.test(t))k=parseKrillion(t);else f=parseFermi(t)}
+  if(k){
+    if(k.score!=null){$('pK').value=k.score;chips.push(`<span class="chip k">Krillion ${k.score} pts</span>`)}
+    else chips.push('<span class="chip w">Krillion found, score unreadable: type it in</span>');
+    if(k.date){$('pDate').value=k.date;chips.push(`<span class="chip k">Dive for ${esc(fmtDate(k.date))}</span>`)}
+  }
+  if(f){
+    if(f.score!=null){$('pF').value=f.score;chips.push(`<span class="chip f">Fermi ${esc(f.score)}</span>`)}
+    else chips.push('<span class="chip w">Fermi found, score unreadable: type it in</span>');
+  }
+  out.innerHTML=chips.join('');
+}
+
+/* ---------- rendering ---------- */
+const nameOf=id=>players.find(p=>p.id===id)?.name||'Someone';
+function stats(game){
+  const per=$('period').value,minG=+$('minG').value;
+  const cutoff=per==='all'?'':shiftDay(localDay(),-(+per-1));
+  const by={};
+  for(const s of scores){const v=s[game];if(v==null||s.day<cutoff)continue;(by[s.player_id]??=[]).push(+v)}
+  return Object.entries(by).map(([id,v])=>({id,name:nameOf(id),n:v.length,avg:v.reduce((a,b)=>a+b,0)/v.length,best:Math.max(...v)}))
+    .filter(r=>r.n>=minG).sort((a,b)=>b.avg-a.avg||b.n-a.n);
+}
+function board(el,game,color){
+  const rows=stats(game);
+  if(!rows.length){el.innerHTML=`<div class="empty">${players.length?'No scores match this filter yet.':'No one has joined yet. Be the first!'}</div>`;return}
+  const top=game==='krillion'?700:Math.max(...rows.map(r=>r.avg),1);
+  let rank=0,prev=null;
+  el.innerHTML=rows.map((r,i)=>{
+    if(r.avg!==prev){rank=i+1;prev=r.avg}
+    const w=Math.max(2,Math.min(100,r.avg/top*100));
+    const right=game==='krillion'?`${fmt(r.avg,0)}<small>${fmt(r.avg*10,0)} m</small>`:fmt(r.avg,1);
+    return `<div class="row${rank===1?' first':''}"><span class="rk">${rank}</span>
+      <span class="nm">${esc(r.name)}<small>${r.n} ${r.n===1?'day':'days'} · best ${fmt(r.best,game==='krillion'?0:1)}</small></span>
+      <span class="val">${right}</span><span class="bar"><i style="width:${w}%;background:${color}"></i></span></div>`;
+  }).join('');
+}
+function renderDaily(){
+  const d=$('dDay').value||localDay();
+  const rows=scores.filter(s=>s.day===d).sort((a,b)=>(b.krillion??-1)-(a.krillion??-1)||(b.fermi??-1)-(a.fermi??-1));
+  $('daily').innerHTML=rows.length?rows.map(s=>`<tr class="${s.player_id===me?'me':''}"><td>${esc(nameOf(s.player_id))}</td><td class="n">${s.krillion??'–'}</td><td class="n">${s.fermi!=null?esc(+s.fermi):'–'}</td></tr>`).join('')
+    :'<tr><td colspan="3" class="msg">No scores for this day.</td></tr>';
+  const posted=new Set(rows.map(s=>s.player_id));
+  const w=players.filter(p=>!posted.has(p.id)).map(p=>p.name);
+  $('waiting').textContent=w.length&&d===localDay()?'Still diving: '+w.join(', '):'';
+  $('dNext').disabled=d>=localDay();
+}
+function renderMine(){
+  const mineP=players.find(p=>p.id===me);
+  $('authCard').classList.toggle('hide',!!me);
+  $('finishCard').classList.toggle('hide',!me||!!mineP);
+  $('postCard').classList.toggle('hide',!mineP);
+  if(mineP){$('meName').textContent=mineP.name;if(!$('rName').value)$('rName').value=mineP.name}
+  const mine=scores.filter(s=>s.player_id===me).sort((a,b)=>b.day.localeCompare(a.day));
+  $('logCard').classList.toggle('hide',!mineP||!mine.length);
+  $('log').innerHTML=mine.map(s=>`<tr><td>${esc(fmtDate(s.day))}</td><td class="n">${s.krillion??'–'}</td><td class="n">${s.fermi!=null?esc(+s.fermi):'–'}</td>
+    <td class="n"><button class="ghost sm" data-edit="${esc(s.day)}">Edit</button></td></tr>`).join('');
+}
+function render(){board($('bk'),'krillion','var(--krill)');board($('bf'),'fermi','var(--fermi)');renderDaily();renderMine()}
+
+/* ---------- data ---------- */
+async function load(){
+  const st=$('status');
+  try{
+    const p=await sb.from('players').select('id,name').order('created_at');
+    if(p.error)throw p.error;
+    const all=[];
+    for(let from=0;;from+=1000){ // page through, the API returns max 1000 rows per call
+      const r=await sb.from('scores').select('player_id,day,krillion,fermi').order('day').range(from,from+999);
+      if(r.error)throw r.error;all.push(...r.data);if(r.data.length<1000)break;
+    }
+    players=p.data;scores=all;st.textContent='';render();
+  }catch(e){st.textContent='Couldn\'t load scores: '+(e.message||e)}
+}
+
+/* ---------- auth ---------- */
+const toEmail=u=>`${u}@${C.LOGIN_DOMAIN||'players.kfclub.app'}`;
+function setTab(t){
+  tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  $('nameWrap').classList.toggle('hide',t!=='join');$('aBtn').textContent=t==='join'?'Join':'Log in';
+  $('aPass').autocomplete=t==='join'?'new-password':'current-password';
+  $('authHint').textContent=t==='join'?'Pick a username and password. No email needed. You\'ll only ever be able to change your own scores.':'Welcome back.';
+  say($('aMsg'),'');
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+$('aBtn').addEventListener('click',async()=>{
+  const m=$('aMsg'),u=$('aUser').value.trim().toLowerCase(),pw=$('aPass').value,n=$('aName').value.trim();
+  if(!/^[a-z0-9._-]{3,20}$/.test(u))return say(m,'Username: 3–20 letters, numbers, dots, dashes or underscores.','bad');
+  if(pw.length<6)return say(m,'Password needs at least 6 characters.','bad');
+  if(tab==='join'&&!n)return say(m,'Add the name you want on the leaderboard.','bad');
+  $('aBtn').disabled=true;say(m,'…');
+  try{
+    if(tab==='join'){
+      const r=await sb.auth.signUp({email:toEmail(u),password:pw});
+      if(r.error)throw r.error;
+      if(!r.data.session)throw new Error('Account created but not signed in. In Supabase, turn off "Confirm email" (see README).');
+      me=r.data.session.user.id;
+      const ins=await sb.from('players').insert({id:me,name:n});if(ins.error)throw ins.error;
+    }else{
+      const r=await sb.auth.signInWithPassword({email:toEmail(u),password:pw});
+      if(r.error)throw new Error(/invalid/i.test(r.error.message)?'Wrong username or password.':r.error.message);
+      me=r.data.session.user.id;
+    }
+    $('aPass').value='';say(m,'');await load();
+  }catch(e){say(m,/already registered|already exists/i.test(e.message)?'That username is taken. Try another, or log in.':e.message,'bad')}
+  $('aBtn').disabled=false;
+});
+$('fBtn').addEventListener('click',async()=>{
+  const n=$('fName').value.trim();if(!n)return say($('fMsg'),'Type a name.','bad');
+  const r=await sb.from('players').insert({id:me,name:n});
+  if(r.error)return say($('fMsg'),r.error.message,'bad');load();
+});
+document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-logout]')){await sb.auth.signOut();me=null;$('rName').value='';render();return}
+  const ed=e.target.closest('[data-edit]');
+  if(ed){const s=scores.find(x=>x.player_id===me&&x.day===ed.dataset.edit)||{};
+    $('pDate').value=ed.dataset.edit;$('pK').value=s.krillion??'';$('pF').value=s.fermi??'';
+    say($('pMsg'),'Editing '+fmtDate(ed.dataset.edit)+'.');$('postCard').scrollIntoView({behavior:'smooth'})}
+});
+
+/* ---------- posting ---------- */
+$('save').addEventListener('click',async()=>{
+  const m=$('pMsg'),d=$('pDate').value,kv=$('pK').value.trim(),fv=$('pF').value.trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return say(m,'Pick a date.','bad');
+  if(d>localDay())return say(m,'That date is in the future.','bad');
+  const k=kv===''?null:Math.round(+kv),f=fv===''?null:+fv;
+  if(k!=null&&(isNaN(k)||k<0||k>700))return say(m,'Krillion scores run from 0 to 700.','bad');
+  if(f!=null&&isNaN(f))return say(m,'Fermi score must be a number.','bad');
+  $('save').disabled=true;
+  const r=k==null&&f==null
+    ?await sb.from('scores').delete().eq('player_id',me).eq('day',d)
+    :await sb.from('scores').upsert({player_id:me,day:d,krillion:k,fermi:f,updated_at:new Date().toISOString()});
+  $('save').disabled=false;
+  if(r.error)return say(m,'Couldn\'t save: '+r.error.message,'bad');
+  say(m,k==null&&f==null?'Day removed.':'Saved for '+fmtDate(d)+'.','ok');
+  $('paste').value='';$('parsed').innerHTML='';$('dDay').value=d;load();
+});
+$('rBtn').addEventListener('click',async()=>{
+  const n=$('rName').value.trim();if(!n)return;
+  const r=await sb.from('players').update({name:n}).eq('id',me);
+  if(r.error)return say($('pMsg'),r.error.message,'bad');say($('pMsg'),'Name updated.','ok');load();
+});
+$('clear').addEventListener('click',()=>{$('paste').value='';$('parsed').innerHTML='';$('pK').value='';$('pF').value='';$('pDate').value=localDay();say($('pMsg'),'')});
+$('paste').addEventListener('input',parsePaste);
+$('period').addEventListener('change',render);$('minG').addEventListener('change',render);
+$('dDay').addEventListener('change',renderDaily);
+$('dPrev').addEventListener('click',()=>{$('dDay').value=shiftDay($('dDay').value||localDay(),-1);renderDaily()});
+$('dNext').addEventListener('click',()=>{$('dDay').value=shiftDay($('dDay').value||localDay(),1);renderDaily()});
+$('pDate').value=$('dDay').value=localDay();
+
+/* ---------- boot ---------- */
+(async()=>{
+  if(!window.supabase||!C.SUPABASE_URL||/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_ANON_KEY)){
+    $('status').textContent='Setup needed: add your Supabase URL and anon key to config.js (see README).';
+    $('bk').innerHTML=$('bf').innerHTML='<div class="empty">Not connected yet.</div>';return;
+  }
+  sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+  const {data}=await sb.auth.getSession();me=data.session?.user?.id||null;
+  sb.auth.onAuthStateChange((_e,s)=>{const id=s?.user?.id||null;if(id!==me){me=id;render()}});
+  await load();
+  setInterval(()=>{if(document.visibilityState==='visible')load()},60000);
+})();
+}
+</script>
+</body>
+</html>
