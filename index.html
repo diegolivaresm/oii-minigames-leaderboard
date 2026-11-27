@@ -243,7 +243,7 @@ function stats(game){
   const by={};
   for(const s of scores){const v=s[game];if(v==null||s.day<cutoff)continue;(by[s.player_id]??=[]).push(+v)}
   return Object.entries(by).map(([id,v])=>({id,name:nameOf(id),n:v.length,avg:v.reduce((a,b)=>a+b,0)/v.length,best:Math.max(...v)}))
-    .filter(r=>r.n>=minG).sort((a,b)=>b.avg-a.avg||b.n-a.n);
+    .filter(r=>r.n>=minG).sort((a,b)=>(game==='krillion'?b.avg-a.avg:a.avg-b.avg)||b.n-a.n);
 }
 function board(el,game,color){
   const rows=stats(game);
